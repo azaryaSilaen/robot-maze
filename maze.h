@@ -1,0 +1,36 @@
+// maze.h
+#ifndef MAZE_H
+#define MAZE_H
+
+// Enumeration for maze objects
+typedef enum {
+    WALL,
+    WALKABLE,
+    BARRIER,
+    MARKER,
+    ROBOT,
+} Objects;
+
+// Define a Point structure to store x and y coordinates
+typedef struct {
+    int x;  // x-coordinate
+    int y;  // y-coordinate
+} Point;
+
+// Maze structure to hold the grid
+typedef struct {
+    Objects **grid;
+    int rows;
+    int cols;
+    int width;
+    int height;
+} Maze;
+
+// Function to create and initialize a Maze instance with specified dimensions
+Maze createNormalMaze(int rows, int cols, int width, int height);
+void placeMarker(Maze *maze, Point endPos);
+
+// Function to free dynamically allocated memory in the maze
+void freeMaze(Maze *maze);
+
+#endif // MAZE_H
