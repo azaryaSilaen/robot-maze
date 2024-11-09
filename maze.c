@@ -2,8 +2,8 @@
 #include <stdlib.h>
 #include "maze.h"
 
-// Create and initialize a new Maze instance with given dimensions
-Maze createNormalMaze(int rows, int cols, int width, int height) {
+// Create and initialize a new Maze (simple rectangle) instance with given dimensions
+Maze createNormalMaze(int cols, int rows, int width, int height) {
     Maze maze;
     int rowsNum = rows+2;
     int colsNum = cols+2;
@@ -42,15 +42,58 @@ void placeRobot(Maze *maze, Point robotPos) {
 */
 
 void placeBarrier(Maze *maze, Point barrPos) {
-    if (barrPos.x >= 0 && barrPos.x < maze->rows && barrPos.y >= 0 && barrPos.y < maze->cols && maze->grid[barrPos.x][barrPos.y] == 1) {
-        maze->grid[barrPos.x][barrPos.y] = BARRIER;  // Place the end point (check)
+    if (barrPos.x >= 0 && barrPos.x < maze->cols && barrPos.y >= 0 && barrPos.y < maze->rows && maze->grid[barrPos.y][barrPos.x] == 1) {
+        maze->grid[barrPos.y][barrPos.x] = BARRIER;  // Place the end point (check)
     }
 }
 
 void placeMarker(Maze *maze, Point endPos) {
-    if (endPos.x >= 0 && endPos.x < maze->rows && endPos.y >= 0 && endPos.y < maze->cols && maze->grid[endPos.x][endPos.y] == 1) {
-        maze->grid[endPos.x][endPos.y] = MARKER;  // Place the end point (check)
+    if (endPos.x >= 0 && endPos.x < maze->cols && endPos.y >= 0 && endPos.y < maze->rows && maze->grid[endPos.y][endPos.x] == 1) {
+        maze->grid[endPos.y][endPos.x] = MARKER;  // Place the end point (check)
     }
+}
+
+// Function to create a deep copy of a Maze
+Maze *copyMaze(const Maze *originalMaze) {
+    // Allocate memory for the new Maze structure
+    Maze *newMaze = malloc(sizeof(Maze));
+    if (newMaze == NULL) {
+        return NULL;
+    }
+
+    // Copy simple data fields
+    newMaze->rows = originalMaze->rows;
+    newMaze->cols = originalMaze->cols;
+    newMaze->width = originalMaze->width;
+    newMaze->height = originalMaze->height;
+
+    // Allocate memory for the 2D grid
+    newMaze->grid = malloc(newMaze->rows * sizeof(Objects *));
+    if (newMaze->grid == NULL) {
+        free(newMaze);  // Free the Maze structure itself before returning
+        return NULL;
+    }
+
+    for (int i = 0; i < newMaze->rows; i++) {
+        newMaze->grid[i] = malloc(newMaze->cols * sizeof(Objects));
+        if (newMaze->grid[i] == NULL) {
+
+            // Free previously allocated rows and the Maze structure
+            for (int j = 0; j < i; j++) {
+                free(newMaze->grid[j]);
+            }
+            free(newMaze->grid);
+            free(newMaze);
+            return NULL;
+        }
+
+        // Copy each element of the original grid to the new grid
+        for (int j = 0; j < newMaze->cols; j++) {
+            newMaze->grid[i][j] = originalMaze->grid[i][j];
+        }
+    }
+
+    return newMaze;  // Return the pointer to the new Maze copy
 }
 
 // Free the dynamically allocated memory for the maze

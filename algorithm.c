@@ -1,4 +1,6 @@
+#include <stdlib.h>
 #include "robot.h"
+#include "mazeChecker.h"
 #include "graphics.h"
 #include "draw.h"
 
@@ -13,5 +15,125 @@ void findAndFollowWall (Maze *maze, Robot *robot) {
         }
     }
     
+}
+
+void findCorner (Maze *maze, Robot *robot) {
+    while (!isInCorner(maze, robot->position.x, robot->position.y))
+    {
+        if (canMoveForward(maze, robot)) {
+            forward(maze, robot);
+            if (atMarker(maze, robot)) {
+                return;
+                }
+        }
+        else {
+            right(robot);
+        }
+    }  
+}
+
+void findClosestCorner(Maze *maze, Robot *robot) {
+    Point corners[4] = {
+        {0, 0},                                 // Top-left corner
+        {0, maze->rows - 1},                    // Bottom-left corner
+        {maze->cols - 1, 0},                    // Top-right corner
+        {maze->cols - 1, maze->rows - 1}        // Bottom-right corner
+    };
+
+    // Find the closest corner
+    Point *nearestCorner = &corners[0];
+    int minDistance = abs(robot->position.x - corners[0].x) + abs(robot->position.y - corners[0].y);
+
+    for (int i = 1; i < 4; i++) {
+        int distance = abs(robot->position.x - corners[i].x) + abs(robot->position.y - corners[i].y);
+        if (distance < minDistance) {
+            minDistance = distance;
+            nearestCorner = &corners[i];
+        }
+    }
+
+    // Move towards the nearest corner
+    while (!isInCorner(maze, robot->position.x, robot->position.y)) {
+        // Determine the ideal direction to move
+        Direction idealDirection;
+        if (robot->position.x < nearestCorner->x) {
+            idealDirection = EAST;
+        } else if (robot->position.x > nearestCorner->x) {
+            idealDirection = WEST;
+        } else if (robot->position.y < nearestCorner->y) {
+            idealDirection = SOUTH;
+        } else {
+            idealDirection = NORTH;
+        }
+
+        // Adjust orientation towards the ideal direction
+        if (robot->direction != idealDirection) {
+            // Turn right or left until facing the ideal direction
+            if ((robot->direction + 1) % 4 == idealDirection) {
+                right(robot);
+            } else {
+                left(robot);
+            }
+        } else {
+            // Move forward if facing the correct direction
+            if (canMoveForward(maze, robot)) {
+                forward(maze, robot);
+                if (atMarker(maze, robot)) {
+                    return;
+                }
+            } else {
+                // If blocked, try turning and continue
+                right(robot);
+            }
+        }
+    }
+}
+
+
+void depthSearch (Maze *maze, Robot *robot) {
+    bool firstWall = true;
+    Point starting;
+    while (!atMarker(maze, robot))
+    {
+        if (canMoveForward(maze, robot)) {
+            forward(maze, robot);
+        }
+        else {
+            right(robot);
+        }
+        if (!atMarker(maze, robot) && isNextTo4Wall(maze, robot->position.x, robot->position.y)) {
+            if (firstWall) {
+                starting.x = robot->position.x;
+                starting.y = robot->position.y;
+                firstWall = false;
+            }
+            maze->grid[robot->position.y][robot->position.x] = WALL;
+
+            if (forwardIsPosition(robot, starting)) {
+                bool isForward = false;
+                if (isStuck(maze, robot->position.x, robot->position.y)) {
+                    right(robot);
+                    forward(maze, robot);
+                }
+                while (!isForward) {
+                    if (canMoveForward(maze, robot)) {
+                        forward(maze, robot);
+                        isForward = true;
+                        if (atMarker(maze, robot)) {
+                            return;
+                        }
+                        }
+                    else {
+                        right(robot);
+                        }
+                    }
+                findCorner(maze, robot);
+            }
+            drawMaze(maze); //draw maze for debugging purposes
+        }
+    }
+    if (!atMarker(maze, robot)) {
+        depthSearch(maze, robot);
+    }
 }
 

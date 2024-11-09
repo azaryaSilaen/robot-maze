@@ -35,6 +35,7 @@ void right(Robot *robot);
 
 //ifs
 bool canMoveForward(const Maze *maze, const Robot *robot);
+bool forwardIsPosition(const Robot *robot, Point position);
 bool atMarker(Maze* maze, Robot* robot);
 
 //actions
