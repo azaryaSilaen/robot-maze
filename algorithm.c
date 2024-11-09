@@ -128,12 +128,13 @@ void depthSearch (Maze *maze, Robot *robot) {
                         }
                     }
                 findCorner(maze, robot);
+                 if (atMarker(maze, robot)) {
+                            return;
+                        }
+                maze->grid[robot->position.y][robot->position.x] = WALL;
             }
-            drawMaze(maze); //draw maze for debugging purposes
+            //drawMaze(maze); //draw maze for debugging purposes
         }
-    }
-    if (!atMarker(maze, robot)) {
-        depthSearch(maze, robot);
     }
 }
 

@@ -85,24 +85,30 @@ void stage3() {
     dropMarker(&maze, &robot);
 }
 
-//fix edge case where if the robot get to a starting position and move forward but is still also next to a wall that it shouldn't leave a gap
+//fix edge case where if the robot get to a starting position xxx
+//and move forward but is still also next to a wall that it shouldn't leave a gap xxx
+//FIXED
 void stage4() {
     srand(time(NULL));
     sizes = randomSizes(5, 5, 20, 20);
 
     // Create and initialize the maze with the specified dimensions
     Maze maze = createNormalMaze(sizes.x, sizes.y, widthSize, heightSize);
+    //Maze maze = createNormalMaze(5, 5, widthSize, heightSize);
     windowSize(&maze);
     
     // place the robot
-    //Robot robot = initializeRobotRandomNotWall(&maze, widthSize, heightSize);
-    Point testing = {sizes.x-2,sizes.y-2};
-    Robot robot = initializeRobot(testing, EAST, widthSize, heightSize);
+    Robot robot = initializeRobotRandomNotWall(&maze, widthSize, heightSize);
+    //Point testing = {5, 2};
+    //Robot robot = initializeRobot(testing, SOUTH, widthSize, heightSize);
 
     // Place the marker
     for (int i = 0; i < 1; i++) {
     Point endPos = randomPositionInsideNotNextToWall(&maze);  // End point
     placeMarker(&maze, endPos);
+    //Point testingEndPos = {3, 3};
+    //placeMarker(&maze, testingEndPos);
+    
     }
 
     Maze *newMaze = copyMaze(&maze);
@@ -153,9 +159,11 @@ void stage5() {
 int main() {
     
     //stage1();
-    //stage2();
-    //stage3();
-    stage4();
+    stage2();
+    stage3();
+    for (int i = 0; i < 10; i++) {
+        stage4();
+    }
     //stage5();
 
     return 0;

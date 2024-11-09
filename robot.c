@@ -6,6 +6,8 @@
 #include "graphics.h"
 #include "draw.h"
 
+int sleepTime = 50;
+
 // initialize and return robot
 Robot initializeRobot(Point startPos, Direction startDirection, int width, int height) {
     Robot robot;
@@ -56,21 +58,21 @@ void forward(Maze *maze, Robot *robot) {
         case SOUTH: robot->position.y += 1; break;
         case WEST:  robot->position.x -= 1; break;
     }
-    sleep(50);
+    sleep(sleepTime);
     drawRobot(robot);
 }
 
 // Turn the robot left (anti-clockwise)
 void left(Robot *robot) {
     robot->direction = (robot->direction + 3) % 4;  // Rotate left 90 degrees
-    sleep(50);
+    sleep(sleepTime);
     drawRobot(robot);
 }
 
 // Turn the robot right (clockwise)
 void right(Robot *robot) {
     robot->direction = (robot->direction + 1) % 4;  // Rotate right 90 degrees
-    sleep(50);
+    sleep(sleepTime);
     drawRobot(robot);
 }
 
