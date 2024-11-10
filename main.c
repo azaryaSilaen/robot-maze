@@ -135,13 +135,13 @@ void stage5() {
     Robot robot = initializeRobotRandomNotWall(&maze, widthSize, heightSize);
 
     // Place the marker
-    for (int i = 0; i < 2; i++) {
+    for (int i = 0; i < 3; i++) {
     Point endPos = randomPositionInsideNotNextToWall(&maze);  // End point
     placeMarker(&maze, endPos);
     }
 
     // Place the obstacles
-    for (int i = 0; i < 1; i++) {
+    for (int i = 0; i < 6; i++) {
     Point barPos = randomPositionNextToWall(&maze);  // barrier point
     placeBarrier(&maze, barPos);
     }

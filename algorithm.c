@@ -187,9 +187,7 @@ void findCornerModified (Maze *originalMaze, Maze *maze, Robot *robot) {
 //BUG: fix situation when barrier is next to corner
 void huggingWall (Maze *originalMaze, Maze *maze, Robot *robot) {
                 if (isDeadEnd(maze, robot->position)) {
-                    backward(maze, robot);
-                    right(robot);
-                    forwardDoublePickUpMarker(originalMaze, maze, robot);
+                   
                 }
                 else {
                     int numOfBarrier = 0;
