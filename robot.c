@@ -22,6 +22,9 @@ Robot initializeRobot(Point startPos, Direction startDirection, int width, int h
     // Set the robot's direction
     robot.direction = startDirection;
 
+    //marker count
+    robot.markerCount = 0;
+
     // Return the initialized robot
     return robot;
 }
@@ -35,6 +38,9 @@ Robot initializeRobotRandomNotWall(Maze *maze, int width, int height) {
     
     // Set the robot's position
     robot.position = randomPositionInsideNotNextToWall(maze);
+
+    //marker count
+    robot.markerCount = 0;
     
     // Set the robot's direction
     randomDirection(&robot);
@@ -80,9 +86,6 @@ void right(Robot *robot) {
 void backward(Maze *maze, Robot *robot) {
     right(robot);
     right(robot);
-    forward(maze, robot);
-    left(robot);
-    left(robot);
 }
 
 // Check if the robot can move forward
@@ -121,6 +124,24 @@ bool forwardIsPosition(const Robot *robot, Point position) {
 
     // Check if the new position is a determined position
     return newX == position.x && newY == position.y;
+}
+
+Point forwardPosition (const Robot *robot) {
+    int newX = robot->position.x;
+    int newY = robot->position.y;
+
+    // Determine the new position based on the direction
+    switch (robot->direction) {
+        case NORTH: newY -= 1; break;
+        case EAST:  newX += 1; break;
+        case SOUTH: newY += 1; break;
+        case WEST:  newX -= 1; break;
+    }
+    Point forward;
+    forward.x = newX;
+    forward.y = newY;
+
+    return forward;
 }
 // Check if the robot can move forward
 bool forwardIsBarrier(const Maze *maze, const Robot *robot) {
@@ -169,3 +190,4 @@ void dropMarker(Maze* maze, Robot* robot) {
     drawMaze(maze);
     drawRobot(robot);
 }
+

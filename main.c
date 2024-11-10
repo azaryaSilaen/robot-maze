@@ -114,7 +114,8 @@ void stage4() {
     Maze *newMaze = copyMaze(&maze);
     
     drawEverything(&maze, &robot);
-    depthSearch(newMaze, &robot);
+    //depthSearch(newMaze, &robot);
+    depthSearchSimpler(newMaze, &robot);
     pickUpMarker(&maze, &robot);
     findCorner(&maze, &robot);
     dropMarker(&maze, &robot);
@@ -124,7 +125,7 @@ void stage4() {
 //and be able to recognize multiple markers
 void stage5() {
     srand(time(NULL));
-    sizes = randomSizes(5, 5, 10, 10);
+    sizes = randomSizes(6, 6, 10, 10);
 
     // Create and initialize the maze with the specified dimensions
     Maze maze = createNormalMaze(sizes.x, sizes.y, widthSize, heightSize);
@@ -134,22 +135,21 @@ void stage5() {
     Robot robot = initializeRobotRandomNotWall(&maze, widthSize, heightSize);
 
     // Place the marker
-    for (int i = 0; i < 1; i++) {
+    for (int i = 0; i < 2; i++) {
     Point endPos = randomPositionInsideNotNextToWall(&maze);  // End point
     placeMarker(&maze, endPos);
     }
 
     // Place the obstacles
-    for (int i = 0; i < 3; i++) {
-    Point barPos = randomPositionInsideNotNextToWall(&maze);  // barrier point
+    for (int i = 0; i < 1; i++) {
+    Point barPos = randomPositionNextToWall(&maze);  // barrier point
     placeBarrier(&maze, barPos);
     }
 
     Maze *newMaze = copyMaze(&maze);
     
     drawEverything(&maze, &robot);
-    depthSearchAdvanced(newMaze, &robot);
-    pickUpMarker(&maze, &robot);
+    depthSearchAdvanced(&maze, newMaze, &robot, 1);
     findCorner(&maze, &robot);
     dropMarker(&maze, &robot);
 }

@@ -90,7 +90,7 @@ void findClosestCorner(Maze *maze, Robot *robot) {
     }
 }
 
-
+//technically slightly more efficient BUT AT WHAT COST????
 void depthSearch (Maze *maze, Robot *robot) {
     bool firstWall = true;
     Point starting;
@@ -134,14 +134,327 @@ void depthSearch (Maze *maze, Robot *robot) {
                         }
                 maze->grid[robot->position.y][robot->position.x] = WALL;
             }
-            //drawMaze(maze); //draw maze for debugging purposes
+            drawMaze(maze); //draw maze for debugging purposes
         }
     }
 }
 
+//**** TURNS OUT IT'S MUCH SIMPLER THAN I THOUGHT
+//AHHHH WHY DID I MAKE IT WAY MORE COMPLEX THAN IT NEEDS TO BE
+void depthSearchSimpler (Maze *maze, Robot *robot) {
+    findCorner(maze, robot);
+    while (!atMarker(maze, robot))
+    {
+        if (canMoveForward(maze, robot)) {
+            forward(maze, robot);
+        }
+        else {
+            right(robot);
+        }
+        if (atMarker(maze, robot)) { return;}
+        
+        maze->grid[robot->position.y][robot->position.x] = WALL;
+        drawMaze(maze); //draw maze for debugging purposes
+        }
+    }
+
+void doublePickUpMarker (Maze *originalMaze, Maze *maze, Robot *robot) {
+    if (atMarker(maze, robot)) {
+        pickUpMarker(maze, robot);
+        pickUpMarker(originalMaze, robot);
+        robot->markerCount--;
+            }
+}
+
+void forwardDoublePickUpMarker (Maze *originalMaze, Maze *maze, Robot *robot) {
+    forward(maze, robot);
+    doublePickUpMarker(originalMaze, maze, robot);
+}
+
+void findCornerModified (Maze *originalMaze, Maze *maze, Robot *robot) {
+    while (!isInCorner(maze, robot->position))
+    {
+        if (canMoveForward(maze, robot)) {
+            forward(maze, robot);
+            doublePickUpMarker(originalMaze, maze, robot);
+        }
+        else {
+            right(robot);
+        }
+    }  
+}
+
+//BUG: fix situation when barrier is next to corner
+void huggingWall (Maze *originalMaze, Maze *maze, Robot *robot) {
+                if (isDeadEnd(maze, robot->position)) {
+                    backward(maze, robot);
+                    right(robot);
+                    forwardDoublePickUpMarker(originalMaze, maze, robot);
+                }
+                else {
+                    int numOfBarrier = 0;
+                    if (robot->direction == NORTH) {
+                        if (isNextLeftWall(maze, robot->position)) {
+                            if (isInCorner(maze, forwardPosition(robot))) {
+                                while (forwardIsBarrier(maze, robot)) {
+                                right(robot);
+                                forwardDoublePickUpMarker(originalMaze, maze, robot);
+                                left(robot);
+                                numOfBarrier++;
+                            }
+                            }
+                            else {
+                            while (forwardIsBarrier(maze, robot)) {
+                                right(robot);
+                                forwardDoublePickUpMarker(originalMaze, maze, robot);
+                                left(robot);
+                                numOfBarrier++;
+                            }
+                            forwardDoublePickUpMarker(originalMaze, maze, robot);
+                            forwardDoublePickUpMarker(originalMaze, maze, robot);
+                            left(robot);
+                            forwardDoublePickUpMarker(originalMaze, maze, robot);
+                            left(robot);
+                            for (int i = 0; i < numOfBarrier-1; i++) {
+                                forwardDoublePickUpMarker(originalMaze, maze, robot);
+                            }
+                            backward(maze, robot);
+                            }
+                        }
+                        else {
+                            if (isInCorner(maze, forwardPosition(robot))) {
+                                while (forwardIsBarrier(maze, robot)) {
+                                right(robot);
+                                forwardDoublePickUpMarker(originalMaze, maze, robot);
+                                left(robot);
+                                numOfBarrier++;
+                            }
+                            }
+                            else {
+                            while (forwardIsBarrier(maze, robot)) {
+                                left(robot);
+                                forwardDoublePickUpMarker(originalMaze, maze, robot);
+                                right(robot);
+                                numOfBarrier++;
+                            }
+                            forwardDoublePickUpMarker(originalMaze, maze, robot);
+                            forwardDoublePickUpMarker(originalMaze, maze, robot);
+                            right(robot);
+                            forwardDoublePickUpMarker(originalMaze, maze, robot);
+                            right(robot);
+                            for (int i = 0; i < numOfBarrier-1; i++) {
+                                forwardDoublePickUpMarker(originalMaze, maze, robot);
+                            }
+                            backward(maze, robot);
+                            }
+                        }
+                    }
+                    else if (robot->direction == SOUTH) {
+                        if (isNextRightWall(maze, robot->position)) {
+                            if (isInCorner(maze, forwardPosition(robot))) {
+                                while (forwardIsBarrier(maze, robot)) {
+                                right(robot);
+                                forwardDoublePickUpMarker(originalMaze, maze, robot);
+                                left(robot);
+                                numOfBarrier++;
+                            }
+                            }
+                            else {
+                         while (forwardIsBarrier(maze, robot)) {
+                                right(robot);
+                                forwardDoublePickUpMarker(originalMaze, maze, robot);
+                                left(robot);
+                                numOfBarrier++;
+                            }
+                            forwardDoublePickUpMarker(originalMaze, maze, robot);
+                            forwardDoublePickUpMarker(originalMaze, maze, robot);
+                            left(robot);
+                            forwardDoublePickUpMarker(originalMaze, maze, robot);
+                            left(robot);
+                            for (int i = 0; i < numOfBarrier-1; i++) {
+                                forwardDoublePickUpMarker(originalMaze, maze, robot);
+                            }
+                            backward(maze, robot);
+                            }
+                        }
+                        else {
+                            if (isInCorner(maze, forwardPosition(robot))) {
+                                while (forwardIsBarrier(maze, robot)) {
+                                right(robot);
+                                forwardDoublePickUpMarker(originalMaze, maze, robot);
+                                left(robot);
+                                numOfBarrier++;
+                            }
+                            }
+                            else {
+                            while (forwardIsBarrier(maze, robot)) {
+                                left(robot);
+                                forwardDoublePickUpMarker(originalMaze, maze, robot);
+                                right(robot);
+                                numOfBarrier++;
+                            }
+                            forwardDoublePickUpMarker(originalMaze, maze, robot);
+                            forwardDoublePickUpMarker(originalMaze, maze, robot);
+                            right(robot);
+                            forwardDoublePickUpMarker(originalMaze, maze, robot);
+                            right(robot);
+                            for (int i = 0; i < numOfBarrier-1; i++) {
+                                forwardDoublePickUpMarker(originalMaze, maze, robot);
+                            }
+                            backward(maze, robot);
+                            }
+                        }
+                    }
+                      else if (robot->direction == EAST) {
+                        if (isNextTopWall(maze, robot->position)) {
+                            if (isInCorner(maze, forwardPosition(robot))) {
+                                while (forwardIsBarrier(maze, robot)) {
+                                right(robot);
+                                forwardDoublePickUpMarker(originalMaze, maze, robot);
+                                left(robot);
+                                numOfBarrier++;
+                            }
+                            }
+                            else {
+                        while (forwardIsBarrier(maze, robot)) {
+                                right(robot);
+                                forwardDoublePickUpMarker(originalMaze, maze, robot);
+                                left(robot);
+                                numOfBarrier++;
+                            }
+                            forwardDoublePickUpMarker(originalMaze, maze, robot);
+                            forwardDoublePickUpMarker(originalMaze, maze, robot);
+                            left(robot);
+                            forwardDoublePickUpMarker(originalMaze, maze, robot);
+                            left(robot);
+                            for (int i = 0; i < numOfBarrier-1; i++) {
+                                forwardDoublePickUpMarker(originalMaze, maze, robot);
+                            }
+                            backward(maze, robot);
+                            }
+                        }
+                        else {
+                            if (isInCorner(maze, forwardPosition(robot))) {
+                                while (forwardIsBarrier(maze, robot)) {
+                                right(robot);
+                                forwardDoublePickUpMarker(originalMaze, maze, robot);
+                                left(robot);
+                                numOfBarrier++;
+                            }
+                            }
+                            else {
+                            while (forwardIsBarrier(maze, robot)) {
+                                left(robot);
+                                forward(maze, robot);
+                                right(robot);
+                                numOfBarrier++;
+                            }
+                            forwardDoublePickUpMarker(originalMaze, maze, robot);
+                            forwardDoublePickUpMarker(originalMaze, maze, robot);
+                            right(robot);
+                            forwardDoublePickUpMarker(originalMaze, maze, robot);
+                            right(robot);
+                            for (int i = 0; i < numOfBarrier-1; i++) {
+                                forwardDoublePickUpMarker(originalMaze, maze, robot);
+                            }
+                            backward(maze, robot);
+                            }
+                        }
+                    }
+                     else if (robot->direction == WEST) {
+                        if (isNextBottomWall(maze, robot->position)) {
+                            if (isInCorner(maze, forwardPosition(robot))) {
+                                while (forwardIsBarrier(maze, robot)) {
+                                right(robot);
+                                forwardDoublePickUpMarker(originalMaze, maze, robot);
+                                left(robot);
+                                numOfBarrier++;
+                            }
+                            }
+                            else {
+                        while (forwardIsBarrier(maze, robot)) {
+                                right(robot);
+                                forwardDoublePickUpMarker(originalMaze, maze, robot);
+                                left(robot);
+                                numOfBarrier++;
+                            }
+                            forwardDoublePickUpMarker(originalMaze, maze, robot);
+                            forwardDoublePickUpMarker(originalMaze, maze, robot);
+                            left(robot);
+                            forwardDoublePickUpMarker(originalMaze, maze, robot);
+                            left(robot);
+                            for (int i = 0; i < numOfBarrier-1; i++) {
+                                forwardDoublePickUpMarker(originalMaze, maze, robot);
+                            }
+                            backward(maze, robot);
+                            }
+                        }
+                        else {
+                            if (isInCorner(maze, forwardPosition(robot))) {
+                                while (forwardIsBarrier(maze, robot)) {
+                                right(robot);
+                                forwardDoublePickUpMarker(originalMaze, maze, robot);
+                                left(robot);
+                                numOfBarrier++;
+                            }
+                            }
+                            else {
+                            while (forwardIsBarrier(maze, robot)) {
+                                left(robot);
+                                forward(maze, robot);
+                                right(robot);
+                                numOfBarrier++;
+                            }
+                            forwardDoublePickUpMarker(originalMaze, maze, robot);
+                            forwardDoublePickUpMarker(originalMaze, maze, robot);
+                            right(robot);
+                            forwardDoublePickUpMarker(originalMaze, maze, robot);
+                            right(robot);
+                            for (int i = 0; i < numOfBarrier-1; i++) {
+                                forwardDoublePickUpMarker(originalMaze, maze, robot);
+                            }
+                            backward(maze, robot);
+                        }
+                        }
+                    }
+                }
+}
+
+void depthSearchAdvanced (Maze *originalMaze, Maze *maze, Robot *robot, int thickness) {
+    //drawMaze(originalMaze); //debugging purposes
+    findCornerModified(originalMaze, maze, robot);
+    bool isForward = false;
+    bool firstExit = thickness > 1;
+    Point starting = robot->position;
+    while (!forwardIsPosition(robot, starting) && (robot->markerCount < maze->markerNum))
+    {
+        if (isForward & firstExit) {
+            starting = robot->position;
+            firstExit = false;
+        }
+        if (canMoveForward(maze, robot)) {
+            forwardDoublePickUpMarker(originalMaze, maze, robot);
+            isForward = true;
+        }
+        else {
+            if (forwardIsBarrier(maze, robot)) {
+                huggingWall(originalMaze, maze, robot);
+            }
+            else {
+                right(robot);
+            }
+        }
+        if (atMarker(maze, robot)) {return;}
+        }
+        if (robot->markerCount < maze->markerNum) {
+            setOuterWalls(maze, thickness+1);
+            depthSearchAdvanced(originalMaze, maze, robot, thickness+1);
+        }
+}
 //stick with hugging wall idea
 //scrap this wall idea and make a recursive formula (making the map smaller and smaller)
 //make a function to check the closest walkable path to the smaller map > so if stuck then just walk to the nearest walkable
+/*
 void depthSearchAdvanced (Maze *maze, Robot *robot) {
     bool firstWall = true;
     Point starting;
@@ -268,5 +581,6 @@ void depthSearchAdvanced (Maze *maze, Robot *robot) {
         }
     }
 }
+*/
 
 

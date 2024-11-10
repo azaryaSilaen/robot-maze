@@ -11,6 +11,7 @@ Maze createNormalMaze(int cols, int rows, int width, int height) {
     maze.cols = colsNum;
     maze.width = width;
     maze.height = height;
+    maze.markerNum = 0;
 
     // Step 1: Allocate memory for the rows (an array of pointers)
     maze.grid = (Objects**)malloc(rowsNum * sizeof(int *));  // maze.grid is a pointer to an array of pointers
@@ -51,6 +52,7 @@ void placeMarker(Maze *maze, Point endPos) {
     if (endPos.x >= 0 && endPos.x < maze->cols && endPos.y >= 0 && endPos.y < maze->rows && maze->grid[endPos.y][endPos.x] == 1) {
         maze->grid[endPos.y][endPos.x] = MARKER;  // Place the end point (check)
     }
+    maze->markerNum++;
 }
 
 // Function to create a deep copy of a Maze
@@ -66,6 +68,7 @@ Maze *copyMaze(const Maze *originalMaze) {
     newMaze->cols = originalMaze->cols;
     newMaze->width = originalMaze->width;
     newMaze->height = originalMaze->height;
+    newMaze->markerNum = originalMaze->markerNum;
 
     // Allocate memory for the 2D grid
     newMaze->grid = malloc(newMaze->rows * sizeof(Objects *));
@@ -94,6 +97,25 @@ Maze *copyMaze(const Maze *originalMaze) {
     }
 
     return newMaze;  // Return the pointer to the new Maze copy
+}
+
+void setOuterWalls(Maze *maze, int thickness) {
+    int rows = maze->rows;
+    int cols = maze->cols;
+
+    for (int t = 0; t < thickness; t++) {
+        // Top and Bottom rows
+        for (int i = t; i < cols - t; i++) {
+            maze->grid[t][i] = WALL;                   // Top row of the current layer
+            maze->grid[rows - 1 - t][i] = WALL;        // Bottom row of the current layer
+        }
+        
+        // Left and Right columns
+        for (int j = t; j < rows - t; j++) {
+            maze->grid[j][t] = WALL;                   // Left column of the current layer
+            maze->grid[j][cols - 1 - t] = WALL;        // Right column of the current layer
+        }
+    }
 }
 
 // Free the dynamically allocated memory for the maze

@@ -9,6 +9,7 @@
 void findAndFollowWall (Maze *maze, Robot *robot);
 void findCorner (Maze *maze, Robot *robot);
 void depthSearch (Maze *maze, Robot *robot);
-void depthSearchAdvanced (Maze *maze, Robot *robot);
+void depthSearchSimpler (Maze *maze, Robot *robot);
+void depthSearchAdvanced (Maze *originalMaze, Maze *maze, Robot *robot, int thickness);
 
 #endif // ALGORITHM_H

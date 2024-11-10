@@ -42,6 +42,9 @@ bool forwardIsPosition(const Robot *robot, Point position);
 bool forwardIsBarrier(const Maze *maze, const Robot *robot);
 bool atMarker(Maze* maze, Robot* robot);
 
+//return
+Point forwardPosition (const Robot *robot);
+
 //actions
 void pickUpMarker(Maze* maze, Robot* robot);
 void dropMarker(Maze* maze, Robot* robot);

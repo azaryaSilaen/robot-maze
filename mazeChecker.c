@@ -55,7 +55,7 @@ bool isDeadEnd(Maze *maze, Point position) {
     if (maze->grid[y+1][x] == WALL || maze->grid[y+1][x] == BARRIER) wallCount++;
     if (maze->grid[y-1][x] == WALL || maze->grid[y-1][x] == BARRIER) wallCount++;
 
-    return wallCount == 4;  // Dead end if surrounded by 3 or more walls
+    return wallCount >= 3;  // Dead end if surrounded by 3 or more walls
 }
 
 bool isNextTo8Wall(Maze *maze, Point position) {

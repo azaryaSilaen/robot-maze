@@ -24,6 +24,7 @@ typedef struct {
     int cols;
     int width;
     int height;
+    int markerNum;
 } Maze;
 
 // Function to create and initialize a Maze instance with specified dimensions
@@ -32,6 +33,7 @@ Maze createNormalMaze(int rows, int cols, int width, int height);
 void placeBarrier(Maze *maze, Point barrPos);
 void placeMarker(Maze *maze, Point endPos);
 
+void setOuterWalls(Maze *maze, int thickness);
 Maze *copyMaze(const Maze *originalMaze);
 // Function to free dynamically allocated memory in the maze
 void freeMaze(Maze *maze);
