@@ -18,7 +18,7 @@ void findAndFollowWall (Maze *maze, Robot *robot) {
 }
 
 void findCorner (Maze *maze, Robot *robot) {
-    while (!isInCorner(maze, robot->position.x, robot->position.y))
+    while (!isInCorner(maze, robot->position))
     {
         if (canMoveForward(maze, robot)) {
             forward(maze, robot);
@@ -32,6 +32,7 @@ void findCorner (Maze *maze, Robot *robot) {
     }  
 }
 
+//under development
 void findClosestCorner(Maze *maze, Robot *robot) {
     Point corners[4] = {
         {0, 0},                                 // Top-left corner
@@ -53,7 +54,7 @@ void findClosestCorner(Maze *maze, Robot *robot) {
     }
 
     // Move towards the nearest corner
-    while (!isInCorner(maze, robot->position.x, robot->position.y)) {
+    while (!isInCorner(maze, robot->position)) {
         // Determine the ideal direction to move
         Direction idealDirection;
         if (robot->position.x < nearestCorner->x) {
@@ -101,7 +102,7 @@ void depthSearch (Maze *maze, Robot *robot) {
         else {
             right(robot);
         }
-        if (!atMarker(maze, robot) && isNextTo4Wall(maze, robot->position.x, robot->position.y)) {
+        if (!atMarker(maze, robot) && isNextTo4Wall(maze, robot->position)) {
             if (firstWall) {
                 starting.x = robot->position.x;
                 starting.y = robot->position.y;
@@ -111,7 +112,7 @@ void depthSearch (Maze *maze, Robot *robot) {
 
             if (forwardIsPosition(robot, starting)) {
                 bool isForward = false;
-                if (isStuck(maze, robot->position.x, robot->position.y)) {
+                if (isStuck(maze, robot->position)) {
                     right(robot);
                     forward(maze, robot);
                 }
@@ -137,4 +138,135 @@ void depthSearch (Maze *maze, Robot *robot) {
         }
     }
 }
+
+//stick with hugging wall idea
+//scrap this wall idea and make a recursive formula (making the map smaller and smaller)
+//make a function to check the closest walkable path to the smaller map > so if stuck then just walk to the nearest walkable
+void depthSearchAdvanced (Maze *maze, Robot *robot) {
+    bool firstWall = true;
+    Point starting;
+    while (!atMarker(maze, robot))
+    {
+            while (forwardIsBarrier(maze, robot)) {
+                maze->grid[robot->position.y][robot->position.x] = WALL;
+                if (isStuck(maze, robot->position)) {
+                    bool isForward = false;
+                    right(robot);
+                    forward(maze, robot);
+                    while (!isForward) {
+                    if (canMoveForward(maze, robot)) {
+                        forward(maze, robot);
+                        isForward = true;
+                        if (atMarker(maze, robot)) {
+                            return;
+                        }
+                        }
+                    else {
+                        right(robot);
+                        }
+                    }
+                }
+                else if (isDeadEnd(maze, robot->position)) {
+                    backward(maze, robot);
+                    right(robot);
+                    forward(maze, robot);
+                    maze->grid[robot->position.y][robot->position.x] = WALKABLE;
+                    
+                }
+                else {
+                    if (robot->direction == NORTH) {
+                        if (isNextLeftWall(maze, robot->position)) {
+                            right(robot);
+                            forward(maze, robot);
+                            left(robot);
+                        }
+                        else {
+                            left(robot);
+                            forward(maze, robot);
+                            right(robot);
+                        }
+                    }
+                    else if (robot->direction == SOUTH) {
+                        if (isNextRightWall(maze, robot->position)) {
+                            right(robot);
+                            forward(maze, robot);
+                            left(robot);
+                        }
+                        else {
+                            left(robot);
+                            forward(maze, robot);
+                            right(robot);
+                        }
+                    }
+                      else if (robot->direction == EAST) {
+                        if (isNextTopWall(maze, robot->position)) {
+                            right(robot);
+                            forward(maze, robot);
+                            left(robot);
+                        }
+                        else {
+                            left(robot);
+                            forward(maze, robot);
+                            right(robot);
+                        }
+                    }
+                     else if (robot->direction == WEST) {
+                        if (isNextBottomWall(maze, robot->position)) {
+                            right(robot);
+                            forward(maze, robot);
+                            left(robot);
+                        }
+                        else {
+                            left(robot);
+                            forward(maze, robot);
+                            right(robot);
+                        }
+                    }
+
+                    maze->grid[robot->position.y][robot->position.x] = WALL;
+                }
+            }
+        if (canMoveForward(maze, robot)) {
+            forward(maze, robot);
+        }
+        else {
+            right(robot);
+        }
+        if (!atMarker(maze, robot) && isNextTo4Wall(maze, robot->position)) {
+            if (firstWall) {
+                starting.x = robot->position.x;
+                starting.y = robot->position.y;
+                firstWall = false;
+            }
+            maze->grid[robot->position.y][robot->position.x] = WALL;
+
+            if (forwardIsPosition(robot, starting)) {
+                bool isForward = false;
+                if (isStuck(maze, robot->position)) {
+                    right(robot);
+                    forward(maze, robot);
+                }
+                while (!isForward) {
+                    if (canMoveForward(maze, robot)) {
+                        forward(maze, robot);
+                        isForward = true;
+                        if (atMarker(maze, robot)) {
+                            return;
+                        }
+                        }
+                    else {
+                        right(robot);
+                        }
+                    }
+                findCorner(maze, robot);
+                 if (atMarker(maze, robot)) {
+                            return;
+                        }
+                maze->grid[robot->position.y][robot->position.x] = WALL;
+            }
+            drawMaze(maze); //draw maze for debugging purposes
+        }
+    }
+}
+
 

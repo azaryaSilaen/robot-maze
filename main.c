@@ -123,10 +123,8 @@ void stage4() {
 //needs new extended algorithm (one where it doesn't get stuck and able to go to nearest walkable path) 
 //and be able to recognize multiple markers
 void stage5() {
-    int widthSize = 30;
-    int heightSize = 30;
     srand(time(NULL));
-    sizes = randomSizes(5, 5, 20, 20);
+    sizes = randomSizes(5, 5, 10, 10);
 
     // Create and initialize the maze with the specified dimensions
     Maze maze = createNormalMaze(sizes.x, sizes.y, widthSize, heightSize);
@@ -150,7 +148,7 @@ void stage5() {
     Maze *newMaze = copyMaze(&maze);
     
     drawEverything(&maze, &robot);
-    depthSearch(newMaze, &robot);
+    depthSearchAdvanced(newMaze, &robot);
     pickUpMarker(&maze, &robot);
     findCorner(&maze, &robot);
     dropMarker(&maze, &robot);
@@ -159,12 +157,23 @@ void stage5() {
 int main() {
     
     //stage1();
-    stage2();
-    stage3();
-    for (int i = 0; i < 10; i++) {
+    //stage2();
+    //stage3();
+    
+    /*
+    for (int i = 0; i < 5; i++) {
         stage4();
     }
-    //stage5();
+    stage4();
+    stage4();
+    */
+    
+    /*
+    for (int i = 0; i < 5; i++) {
+        stage5();
+    }
+    */
+   stage5();
 
     return 0;
 }

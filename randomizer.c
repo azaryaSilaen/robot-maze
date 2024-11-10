@@ -26,7 +26,7 @@ Point randomPositionNextToWall(Maze *maze) {
         // Pick a random position and check if it's next to a wall
         position.x = rand() % maze->cols;
         position.y = rand() % maze->rows;
-    } while (maze->grid[position.y][position.x] != WALKABLE || !isNextTo4Wall(maze, position.x, position.y));  // Ensure it's walkable and next to a wall
+    } while (maze->grid[position.y][position.x] != WALKABLE || !isNextTo4Wall(maze, position));  // Ensure it's walkable and next to a wall
     return position;
 }
 
@@ -35,6 +35,6 @@ Point randomPositionInsideNotNextToWall(Maze *maze) {
     do {
         position.x = rand() % maze->cols;
         position.y = rand() % maze->rows;
-    } while (maze->grid[position.y][position.x] != WALKABLE || isNextTo4Wall(maze, position.x, position.y));  // Ensure it's walkable and not next to a wall
+    } while (maze->grid[position.y][position.x] != WALKABLE || isNextTo4Wall(maze, position));  // Ensure it's walkable and not next to a wall
     return position;
 }

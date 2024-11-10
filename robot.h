@@ -28,14 +28,18 @@ Robot initializeRobot(Point startPos, Direction startDirection, int width, int h
 Robot initializeRobotRandomNotWall(Maze *maze, int width, int height);
 void randomDirection (Robot *robot);
 
-//movement
+//simple movement
 void forward(Maze *maze, Robot *robot);
 void left(Robot *robot);
 void right(Robot *robot);
 
+//complex movements
+void backward(Maze *maze, Robot *robot);
+
 //ifs
 bool canMoveForward(const Maze *maze, const Robot *robot);
 bool forwardIsPosition(const Robot *robot, Point position);
+bool forwardIsBarrier(const Maze *maze, const Robot *robot);
 bool atMarker(Maze* maze, Robot* robot);
 
 //actions

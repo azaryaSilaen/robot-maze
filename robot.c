@@ -58,22 +58,31 @@ void forward(Maze *maze, Robot *robot) {
         case SOUTH: robot->position.y += 1; break;
         case WEST:  robot->position.x -= 1; break;
     }
-    sleep(sleepTime);
+    sleep(sleepTime*2);
     drawRobot(robot);
 }
 
 // Turn the robot left (anti-clockwise)
 void left(Robot *robot) {
     robot->direction = (robot->direction + 3) % 4;  // Rotate left 90 degrees
-    sleep(sleepTime);
+    sleep(sleepTime*2);
     drawRobot(robot);
 }
 
 // Turn the robot right (clockwise)
 void right(Robot *robot) {
     robot->direction = (robot->direction + 1) % 4;  // Rotate right 90 degrees
-    sleep(sleepTime);
+    sleep(sleepTime*2);
     drawRobot(robot);
+}
+
+// Move the robot forward in the direction it's facing if possible
+void backward(Maze *maze, Robot *robot) {
+    right(robot);
+    right(robot);
+    forward(maze, robot);
+    left(robot);
+    left(robot);
 }
 
 // Check if the robot can move forward
@@ -97,6 +106,7 @@ bool canMoveForward(const Maze *maze, const Robot *robot) {
     return false;  // Not walkable
 }
 
+//check if the robot's forward is a determined position
 bool forwardIsPosition(const Robot *robot, Point position) {
     int newX = robot->position.x;
     int newY = robot->position.y;
@@ -111,6 +121,26 @@ bool forwardIsPosition(const Robot *robot, Point position) {
 
     // Check if the new position is a determined position
     return newX == position.x && newY == position.y;
+}
+// Check if the robot can move forward
+bool forwardIsBarrier(const Maze *maze, const Robot *robot) {
+    int newX = robot->position.x;
+    int newY = robot->position.y;
+
+    // Determine the new position based on the direction
+    switch (robot->direction) {
+        case NORTH: newY -= 1; break;
+        case EAST:  newX += 1; break;
+        case SOUTH: newY += 1; break;
+        case WEST:  newX -= 1; break;
+    }
+
+    // Check if the new position is within bounds and is walkable
+    if (newX >= 0 && newX < maze->cols && newY >= 0 && newY < maze->rows) {
+        return (maze->grid[newY][newX] == BARRIER); // barrier
+    }
+
+    return false;  // Not a barrier
 }
 
 // Function to check if the robot is on a tile with a marker
