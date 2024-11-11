@@ -2,29 +2,38 @@
 #include <stdlib.h>
 #include <time.h>
 
+// Checks if there is a wall above the given position (top of the maze)
 bool isNextTopWall(Maze *maze, Point position) {
     int x = position.x;
     int y = position.y;
+    // Ensure the position is not out of bounds (y-1 must be non-negative) and check if the position above is a wall
     return (y - 1 >= 0 && maze->grid[y - 1][x] == WALL);
 }
 
+// Checks if there is a wall below the given position (bottom of the maze)
 bool isNextBottomWall(Maze *maze, Point position) {
     int x = position.x;
     int y = position.y;
+    // Ensure the position is within bounds (y+1 must be less than maze rows) and check if the position below is a wall
     return (y + 1 < maze->rows && maze->grid[y + 1][x] == WALL);
 }
 
+// Checks if there is a wall to the left of the given position
 bool isNextLeftWall(Maze *maze, Point position) {
     int x = position.x;
     int y = position.y;
+    // Ensure the position is not out of bounds (x-1 must be non-negative) and check if the position to the left is a wall
     return (x - 1 >= 0 && maze->grid[y][x - 1] == WALL);
 }
 
+// Checks if there is a wall to the right of the given position
 bool isNextRightWall(Maze *maze, Point position) {
     int x = position.x;
     int y = position.y;
+    // Ensure the position is within bounds (x+1 must be less than maze cols) and check if the position to the right is a wall
     return (x + 1 < maze->cols && maze->grid[y][x + 1] == WALL);
 }
+
 
 /*
 bool isNextTo4Wall(Maze *maze, Point position) {
@@ -38,8 +47,9 @@ bool isNextTo4Wall(Maze *maze, Point position) {
     return isTopWall || isBottomWall || isLeftWall || isRightWall;
 }
 */
+// Checks if the given position is next to a wall in any of the four directions (top, bottom, left, or right)
 bool isNextTo4Wall(Maze *maze, Point position) {
-
+    // Returns true if any of the adjacent cells (top, bottom, left, right) contains a wall
     return isNextTopWall(maze, position) || isNextBottomWall(maze, position) 
     || isNextLeftWall(maze, position) || isNextRightWall(maze, position);
 }

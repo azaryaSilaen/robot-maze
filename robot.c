@@ -6,7 +6,7 @@
 #include "graphics.h"
 #include "draw.h"
 
-int sleepTime = 50;
+int sleepTime = 25;
 
 // initialize and return robot
 Robot initializeRobot(Point startPos, Direction startDirection, int width, int height) {
@@ -29,6 +29,7 @@ Robot initializeRobot(Point startPos, Direction startDirection, int width, int h
     return robot;
 }
 
+//initialize and return robot where its position is random (but not near wall) and its position is random too
 Robot initializeRobotRandomNotWall(Maze *maze, int width, int height) {
     Robot robot;
 
@@ -49,13 +50,14 @@ Robot initializeRobotRandomNotWall(Maze *maze, int width, int height) {
     return robot;
 }
 
+//return random direction
 void randomDirection (Robot *robot) {
     robot->direction = rand() % 4;
 }
 
 
 // Move the robot forward in the direction it's facing if possible
-void forward(Maze *maze, Robot *robot) {
+void forward(Robot *robot) {
     
     // Update position based on direction
     switch (robot->direction) {
@@ -83,7 +85,7 @@ void right(Robot *robot) {
 }
 
 // Move the robot forward in the direction it's facing if possible
-void backward(Maze *maze, Robot *robot) {
+void backward(Robot *robot) {
     right(robot);
     right(robot);
 }
@@ -126,6 +128,7 @@ bool forwardIsPosition(const Robot *robot, Point position) {
     return newX == position.x && newY == position.y;
 }
 
+//return the position of the front of the robot
 Point forwardPosition (const Robot *robot) {
     int newX = robot->position.x;
     int newY = robot->position.y;

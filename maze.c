@@ -1,6 +1,8 @@
 // maze.c
 #include <stdlib.h>
 #include "maze.h"
+#include "randomizer.h"
+#include "algorithm.h"
 
 // Create and initialize a new Maze (simple rectangle) instance with given dimensions
 Maze createNormalMaze(int cols, int rows, int width, int height) {
@@ -34,6 +36,66 @@ Maze createNormalMaze(int cols, int rows, int width, int height) {
     return maze;
 }
 
+// Function to calculate the Manhattan distance
+int manhattanDistance(int x1, int y1, int x2, int y2) {
+    return abs(x2 - x1) + abs(y2 - y1);
+}
+
+void fillRectangleWithWalls(Maze *maze, Point start, Point end) {
+    // Find the min and max values for both x and y to determine the bounds of the rectangle
+    int xMin = (start.x < end.x) ? start.x : end.x;
+    int xMax = (start.x > end.x) ? start.x : end.x;
+    int yMin = (start.y < end.y) ? start.y : end.y;
+    int yMax = (start.y > end.y) ? start.y : end.y;
+
+    // Loop through the rectangle's bounds and fill the area with walls
+    for (int x = xMin; x <= xMax; x++) {
+        for (int y = yMin; y <= yMax; y++) {
+            maze->grid[y][x] = WALL;
+        }
+    }
+}
+
+// Create and initialize a new Maze (simple rectangle) instance with given dimensions
+Maze createIrragularMaze(int cols, int rows, int width, int height) {
+    Maze maze;
+    int rowsNum = rows+2;
+    int colsNum = cols+2;
+    maze.rows = rowsNum;
+    maze.cols = colsNum;
+    maze.width = width;
+    maze.height = height;
+    maze.markerNum = 0;
+
+    // Step 1: Allocate memory for the rows (an array of pointers)
+    maze.grid = (Objects**)malloc(rowsNum * sizeof(int *));  // maze.grid is a pointer to an array of pointers
+
+    // Step 2: Allocate memory for each row (an array of integers)
+    for (int i = 0; i < rowsNum; i++) {
+        maze.grid[i] = (Objects*)malloc(colsNum * sizeof(int));  // Each maze.grid[i] is a pointer to an array of integers
+    }
+
+    // Step 3: Initialize the maze (set boundaries and paths)
+    for (int i = 0; i < rowsNum; i++) {
+        for (int j = 0; j < colsNum; j++) {
+            if (i == 0 || i == rowsNum - 1 || j == 0 || j == colsNum - 1) {
+                maze.grid[i][j] = WALL;  // Boundary (wall)
+            } else {
+                maze.grid[i][j] = WALKABLE;  // Walkable path
+            }
+        }
+    }
+
+    int irregularities = (cols+rows)/10;
+    for (int i = 0; i < irregularities; i++) {
+        Point randomWall = randomPositionInsideNotNextToWall(&maze);
+        Point closestCorner = findClosestCorner(&maze, randomWall);
+        fillRectangleWithWalls(&maze, randomWall, closestCorner);
+    }
+
+    return maze;
+}
+
 /*
 void placeRobot(Maze *maze, Point robotPos) {
     if (robotPos.x >= 0 && robotPos.x < maze->rows && robotPos.y >= 0 && robotPos.y < maze->cols && maze->grid[robotPos.x][robotPos.y] == 1) {
@@ -42,17 +104,21 @@ void placeRobot(Maze *maze, Point robotPos) {
 }
 */
 
+// Place a barrier at a specified position in the maze
 void placeBarrier(Maze *maze, Point barrPos) {
+    // Check if the position is within bounds and the position is walkable (represented by 1)
     if (barrPos.x >= 0 && barrPos.x < maze->cols && barrPos.y >= 0 && barrPos.y < maze->rows && maze->grid[barrPos.y][barrPos.x] == 1) {
-        maze->grid[barrPos.y][barrPos.x] = BARRIER;  // Place the end point (check)
+        maze->grid[barrPos.y][barrPos.x] = BARRIER;  // Change the grid position to BARRIER
     }
 }
 
+// Place a marker at a specified position in the maze
 void placeMarker(Maze *maze, Point endPos) {
+    // Check if the position is within bounds and the position is walkable (represented by 1)
     if (endPos.x >= 0 && endPos.x < maze->cols && endPos.y >= 0 && endPos.y < maze->rows && maze->grid[endPos.y][endPos.x] == 1) {
-        maze->grid[endPos.y][endPos.x] = MARKER;  // Place the end point (check)
+        maze->grid[endPos.y][endPos.x] = MARKER;  // Change the grid position to MARKER
     }
-    maze->markerNum++;
+    maze->markerNum++;  // Increment the marker count
 }
 
 // Function to create a deep copy of a Maze

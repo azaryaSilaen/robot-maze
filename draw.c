@@ -4,45 +4,50 @@
 #include "graphics.h"
 
 
-//Draw the maze (background)
+// Draw the entire maze on the screen with different colors representing different cell types
 void drawMaze(const Maze *maze) {
-    background();
-    clear();
-    Point point;
-    int width = maze->width;
-    int height = maze->height;
-    point.x = 2*width;
-    point.y = 2*height;
-    for (int i = 0; i < maze->rows; i++) {
+    background(); // Set the initial background
+    clear();      // Clear the screen before drawing
 
+    Point point;  // Starting point for drawing each cell
+    int width = maze->width;   // Width of each cell in the maze
+    int height = maze->height; // Height of each cell in the maze
+
+    point.x = 2 * width; // Initial x-coordinate for drawing cells
+    point.y = 2 * height; // Initial y-coordinate for drawing cells
+
+    // Loop through each cell in the maze grid
+    for (int i = 0; i < maze->rows; i++) {
         for (int j = 0; j < maze->cols; j++) {
            
-            if (maze->grid[i][j] == WALKABLE) {
-                setColour(black);
-                drawRect(point.x, point.y, width, height);
+            if (maze->grid[i][j] == WALKABLE) { // If cell is walkable
+                setColour(black);                // Set color to black
+                drawRect(point.x, point.y, width, height); // Draw outline of the cell
            }
 
-            else if (maze->grid[i][j] == WALL) {
-                setColour(red);
-                fillRect(point.x, point.y, width, height);
+            else if (maze->grid[i][j] == WALL) { // If cell is a wall
+                setColour(red);                  // Set color to red
+                fillRect(point.x, point.y, width, height); // Fill cell with color
            }
            
-            else if (maze->grid[i][j] == MARKER) {
-                setColour(gray);
-                fillRect(point.x, point.y, width, height);
+            else if (maze->grid[i][j] == MARKER) { // If cell contains a marker
+                setColour(gray);                  // Set color to gray
+                fillRect(point.x, point.y, width, height); // Fill cell with color
             }
             
-            else if (maze->grid[i][j] == BARRIER) {
-                setColour(black);
-                fillRect(point.x, point.y, width, height);
+            else if (maze->grid[i][j] == BARRIER) { // If cell is a barrier
+                setColour(black);                  // Set color to black
+                fillRect(point.x, point.y, width, height); // Fill cell with color
             }
             
-            point.x = point.x + width;
+            point.x = point.x + width; // Move to the next column's x-coordinate
+        }
+
+        point.x = 2 * width;           // Reset x-coordinate for the new row
+        point.y = point.y + height;    // Move to the next row's y-coordinate
     }
-    point.x = 2*width;
-    point.y = point.y + height;
 }
-}
+
 
 // Function to draw the robot as a triangle
 void drawRobot(const Robot *robot) {

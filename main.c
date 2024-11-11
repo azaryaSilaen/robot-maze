@@ -23,7 +23,7 @@ void drawEverything(Maze *maze, Robot *robot) {
     drawRobot(robot);
 }
 
-void stage1() {
+void stage1(void) {
     srand(time(NULL));
 
     // Create and initialize the maze with the specified dimensions
@@ -37,9 +37,10 @@ void stage1() {
     }
 
     drawMaze(&maze);
+    freeMaze(&maze);
 }
 
-void stage2() {
+void stage2(void) {
     srand(time(NULL));
     sizes = randomSizes(5, 5, 20, 20);
 
@@ -59,9 +60,10 @@ void stage2() {
     drawEverything(&maze, &robot);
     
     findAndFollowWall(&maze, &robot);
+    freeMaze(&maze);
 }
 
-void stage3() {
+void stage3(void) {
     srand(time(NULL));
     sizes = randomSizes(5, 5, 20, 20);
 
@@ -83,12 +85,13 @@ void stage3() {
     pickUpMarker(&maze, &robot);
     findCorner(&maze, &robot);
     dropMarker(&maze, &robot);
+    freeMaze(&maze);
 }
 
 //fix edge case where if the robot get to a starting position xxx
 //and move forward but is still also next to a wall that it shouldn't leave a gap xxx
 //FIXED
-void stage4() {
+void stage4(void) {
     srand(time(NULL));
     sizes = randomSizes(5, 5, 20, 20);
 
@@ -119,11 +122,13 @@ void stage4() {
     pickUpMarker(&maze, &robot);
     findCorner(&maze, &robot);
     dropMarker(&maze, &robot);
+    freeMaze(&maze);
+    freeMaze(newMaze);
 }
 
 //needs new extended algorithm (one where it doesn't get stuck and able to go to nearest walkable path) 
 //and be able to recognize multiple markers
-void stage5() {
+void stage5(void) {
     srand(time(NULL));
     sizes = randomSizes(6, 6, 10, 10);
 
@@ -141,7 +146,7 @@ void stage5() {
     }
 
     // Place the obstacles
-    for (int i = 0; i < 6; i++) {
+    for (int i = 0; i < 1; i++) {
     Point barPos = randomPositionNextToWall(&maze);  // barrier point
     placeBarrier(&maze, barPos);
     }
@@ -152,21 +157,90 @@ void stage5() {
     depthSearchAdvanced(&maze, newMaze, &robot, 1);
     findCorner(&maze, &robot);
     dropMarker(&maze, &robot);
+    
+    freeMaze(&maze);
+    freeMaze(newMaze);
 }
 
-int main() {
+//needs new extended algorithm (one where it doesn't get stuck and able to go to nearest walkable path) 
+//and be able to recognize multiple markers
+void stage6(void) {
+    srand(time(NULL));
+    sizes = randomSizes(6, 6, 10, 10);
+
+    // Create and initialize the maze with the specified dimensions
+    Maze maze = createNormalMaze(sizes.x, sizes.y, widthSize, heightSize);
+    windowSize(&maze);
+    
+    // place the robot
+    Robot robot = initializeRobotRandomNotWall(&maze, widthSize, heightSize);
+
+    // Place the marker
+    for (int i = 0; i < 3; i++) {
+    Point endPos = randomPositionInsideNotNextToWall(&maze);  // End point
+    placeMarker(&maze, endPos);
+    }
+
+    // Place the obstacles
+    for (int i = 0; i < 1; i++) {
+    Point barPos = randomPositionNextToWall(&maze);  // barrier point
+    placeBarrier(&maze, barPos);
+    }
+
+    Maze *newMaze = copyMaze(&maze);
+    
+    drawEverything(&maze, &robot);
+    depthSearchAdvanced(&maze, newMaze, &robot, 1);
+    findCorner(&maze, &robot);
+    dropMarker(&maze, &robot);
+
+    freeMaze(&maze);
+    freeMaze(newMaze);
+}
+
+//needs new extended algorithm (one where it doesn't get stuck and able to go to nearest walkable path) 
+//and be able to recognize multiple markers
+void stage7(void) {
+    srand(time(NULL));
+    sizes = randomSizes(6, 6, 10, 10);
+
+    // Create and initialize the maze with the specified dimensions
+    Maze maze = createNormalMaze(sizes.x, sizes.y, widthSize, heightSize);
+    windowSize(&maze);
+    
+    // place the robot
+    Robot robot = initializeRobotRandomNotWall(&maze, widthSize, heightSize);
+
+    // Place the marker
+    for (int i = 0; i < 3; i++) {
+    Point endPos = randomPositionInsideNotNextToWall(&maze);  // End point
+    placeMarker(&maze, endPos);
+    }
+
+    // Place the obstacles
+    for (int i = 0; i < 1; i++) {
+    Point barPos = randomPositionNextToWall(&maze);  // barrier point
+    placeBarrier(&maze, barPos);
+    }
+
+    Maze *newMaze = copyMaze(&maze);
+    
+    drawEverything(&maze, &robot);
+    depthSearchAdvanced(&maze, newMaze, &robot, 1);
+    findCorner(&maze, &robot);
+    dropMarker(&maze, &robot);
+
+    freeMaze(&maze);
+    freeMaze(newMaze);
+}
+
+int main(void) {
     
     //stage1();
     //stage2();
     //stage3();
     
-    /*
-    for (int i = 0; i < 5; i++) {
-        stage4();
-    }
     stage4();
-    stage4();
-    */
     
     /*
     for (int i = 0; i < 5; i++) {

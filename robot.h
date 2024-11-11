@@ -29,12 +29,12 @@ Robot initializeRobotRandomNotWall(Maze *maze, int width, int height);
 void randomDirection (Robot *robot);
 
 //simple movement
-void forward(Maze *maze, Robot *robot);
+void forward(Robot *robot);
 void left(Robot *robot);
 void right(Robot *robot);
 
 //complex movements
-void backward(Maze *maze, Robot *robot);
+void backward(Robot *robot);
 
 //ifs
 bool canMoveForward(const Maze *maze, const Robot *robot);
