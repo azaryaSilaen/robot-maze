@@ -169,7 +169,7 @@ void stage6(void) {
     sizes = randomSizes(6, 6, 10, 10);
 
     // Create and initialize the maze with the specified dimensions
-    Maze maze = createNormalMaze(sizes.x, sizes.y, widthSize, heightSize);
+    Maze maze = createIrragularMaze(sizes.x, sizes.y, widthSize, heightSize);
     windowSize(&maze);
     
     // place the robot
@@ -205,7 +205,7 @@ void stage7(void) {
     sizes = randomSizes(6, 6, 10, 10);
 
     // Create and initialize the maze with the specified dimensions
-    Maze maze = createNormalMaze(sizes.x, sizes.y, widthSize, heightSize);
+    Maze maze = createIrragularMaze(sizes.x, sizes.y, widthSize, heightSize);
     windowSize(&maze);
     
     // place the robot
@@ -239,15 +239,16 @@ int main(void) {
     //stage1();
     //stage2();
     //stage3();
-    
-    stage4();
+    //stage4();
     
     /*
     for (int i = 0; i < 5; i++) {
         stage5();
     }
     */
-   stage5();
+   //stage5();
+   stage6();
+
 
     return 0;
 }

@@ -42,14 +42,19 @@ void findCorner (Maze *maze, Robot *robot) {
     }  
 }
 
+// Function to calculate the Manhattan distance
+int manhattanDistance(Point p1, Point p2) {
+    return abs(p2.x - p1.x) + abs(p2.y - p1.y);
+}
+
 // Find the closest corner to the given position
 Point findClosestCorner(Maze *maze, Point position) {
 
     // Define the four corners of the maze (top-left, top-right, bottom-left, bottom-right)
     Point topLeft = {0, 0};
-    Point topRight = {maze->cols - 1, 0};  // Assuming cols is the number of columns in the maze
-    Point bottomLeft = {0, maze->rows - 1};  // Assuming rows is the number of rows in the maze
-    Point bottomRight = {maze->cols - 1, maze->rows - 1};
+    Point topRight = {maze->cols - 2, 0};  // Assuming cols is the number of columns in the maze
+    Point bottomLeft = {0, maze->rows - 2};  // Assuming rows is the number of rows in the maze
+    Point bottomRight = {maze->cols - 2, maze->rows - 2};
     // Calculate distances to each corner
     int distanceToTopLeft = manhattanDistance(position, topLeft);
     int distanceToTopRight = manhattanDistance(position, topRight);

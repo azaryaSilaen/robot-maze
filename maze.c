@@ -36,11 +36,6 @@ Maze createNormalMaze(int cols, int rows, int width, int height) {
     return maze;
 }
 
-// Function to calculate the Manhattan distance
-int manhattanDistance(int x1, int y1, int x2, int y2) {
-    return abs(x2 - x1) + abs(y2 - y1);
-}
-
 void fillRectangleWithWalls(Maze *maze, Point start, Point end) {
     // Find the min and max values for both x and y to determine the bounds of the rectangle
     int xMin = (start.x < end.x) ? start.x : end.x;
@@ -52,6 +47,23 @@ void fillRectangleWithWalls(Maze *maze, Point start, Point end) {
     for (int x = xMin; x <= xMax; x++) {
         for (int y = yMin; y <= yMax; y++) {
             maze->grid[y][x] = WALL;
+            if (maze->grid[y+1][x] == WALKABLE || maze->grid[y-1][x] == WALKABLE
+            || maze->grid[y][x+1] == WALKABLE || maze->grid[y][x-1] == WALKABLE) {
+                if (rand() % 3 == 0) {
+                    maze->grid[y][x] = WALKABLE;
+                }
+            }
+        }
+    }
+    // Loop through the rectangle's bounds and make some holes
+        for (int x = xMin; x <= xMax; x++) {
+        for (int y = yMin; y <= yMax; y++) {
+            if (maze->grid[y+1][x] == WALKABLE || maze->grid[y-1][x] == WALKABLE
+            || maze->grid[y][x+1] == WALKABLE || maze->grid[y][x-1] == WALKABLE) {
+                if (rand() % 3 == 0) {
+                    maze->grid[y][x] = WALKABLE;
+                }
+            }
         }
     }
 }
@@ -86,7 +98,7 @@ Maze createIrragularMaze(int cols, int rows, int width, int height) {
         }
     }
 
-    int irregularities = (cols+rows)/10;
+    int irregularities = (cols+rows)/5;
     for (int i = 0; i < irregularities; i++) {
         Point randomWall = randomPositionInsideNotNextToWall(&maze);
         Point closestCorner = findClosestCorner(&maze, randomWall);
