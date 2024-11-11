@@ -25,9 +25,9 @@ This project is divided into multiple files, each serving a specific purpose. Be
 - **Purpose**: Contains functions for creating and manipulating the maze. It includes methods for initializing the maze layout, setting walls, and checking if a position is walkable.
 - **Key Functions**:
   - `createNormalMaze()`: Initializes a simple rectangular maze with walls and walkable spaces.
-  - `createIrregularMaze()`
-  - `placeMarker()`: place marker on walkable path and increase the markerCount
-  - `placeBarrier()`: place barrier on walkable path
+  - `createIrregularMaze()`:  Initializes a  rectangular maze with random irregular walls sticking out.
+  - `placeMarker()`: place marker on walkable path and increase the markerCount.
+  - `placeBarrier()`: place barrier on walkable path.
 
 ## `robot.c`
 - **Purpose**: Contains functions that define the robot's behavior. This includes handling movement, orientation, some logics, and collecting markers.
@@ -57,7 +57,7 @@ This project is divided into multiple files, each serving a specific purpose. Be
 - **Key Functions**:
   - `randomPosition()`: Generates a random walkable position within the maze.
   - `randomSizes()`: Generates points (row/columns) within specified limits.
-  - `randomPositionInsideNotNextToWall()` : Random position inside maze but not next to wall
+  - `randomPositionInsideNotNextToWall()` : Random position inside maze but not next to wall.
 
 ## Requirements
 
@@ -72,6 +72,6 @@ This program is written in C and requires a C compiler to run (e.g., GCC).
 1. **Compile the program** (copy the following code in terminal):
     ```bash
     gcc -o main main.c draw.c maze.c robot.c mazeCHecker.c algorithm.c randomizer.c graphics.c
-1. **Run** (copy the following code in terminal):
+2. **Run** (copy the following code in terminal):
     ```bash
     ./main | java -jar drawapp-4.0.jar
