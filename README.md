@@ -6,7 +6,7 @@ This program simulates a maze with a robot animated to navigate through it. The 
 
 # Program Structure
 
-This project is divided into multiple files, each serving a specific purpose. Below is an overview of the files and their responsibilities within the program.
+This project is divided into multiple files. It follows a modular approach, where each file have a specific purposes and handles a specific aspect of the maze-solving process, making it easier to manage and update the code. Below is an overview of the files and their responsibilities within the program.
 
 ## `main.c`
 - **Purpose**: Contains the entry point for the program and is responsible for initializing the maze, robot, and other components. It contains the functions to the various different stages
